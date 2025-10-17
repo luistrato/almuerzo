@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de Invitados - Almuerzo Solidario</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        h1 {
+            color: #005a8d;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        #searchInput {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        #searchInput:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        #resultsContainer {
+            margin-top: 25px;
+            text-align: left;
+            min-height: 100px;
+        }
+        .result-item {
+            background-color: #e9f5ff;
+            border-left: 5px solid #007bff;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            animation: fadeIn 0.5s ease;
+        }
+        .result-item strong {
+            color: #005a8d;
+            font-size: 1.1em;
+        }
+        .not-found {
+            color: #d9534f;
+            font-weight: bold;
+            padding: 15px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Buscador de Invitados</h1>
+        <p>Almuerzo Solidario</p>
+        <input type: "text" id="searchInput" placeholder="Busca por nombre de invitado o de mesa...">
+        <div id="resultsContainer"></div>
+    </div>
+
+    <script>
+        // ▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼
+        // PASO 3: PEGA AQUÍ LOS DATOS CONVERTIDOS DE TU CSV
+        // El proceso sigue siendo el mismo. Reemplaza este ejemplo con tus datos.
+        // ▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼
+
+        const invitados = [
+  {
+    "nombreInvitado": "Fernando Fraile",
+    "nombreMesa": "PRESIDENCIAL",
+    "numeroMesa": 1
+  },
+  {
+    "nombreInvitado": "Aránzazu Aznar",
+    "nombreMesa": "PRESIDENCIAL",
+    "numeroMesa": 1
+  },
+  {
+    "nombreInvitado": "Andrés Orozco",
+    "nombreMesa": "PRESIDENCIAL",
+    "numeroMesa": 1
+  },
+  {
+    "nombreInvitado": "ROSA DAVILA",
+    "nombreMesa": "PRESIDENCIAL",
+    "numeroMesa": 1
+  },
+  {
+    "nombreInvitado": "María Sicilia",
+    "nombreMesa": "PRESIDENCIAL",
+    "numeroMesa": 1
+  },
+  {
+    "nombreInvitado": "Fernando Clavijo Batlle",
+    "nombreMesa": "PRESIDENCIAL",
+    "numeroMesa": 1
+  },
+  {
+    "nombreInvitado": "Astrid Pérez",
+    "nombreMesa": "PRESIDENCIAL",
+    "numeroMesa": 1
+  },
+  {
+    "nombreInvitado": "José Manuel Bermúdez Esparza",
+    "nombreMesa": "PRESIDENCIAL",
+    "numeroMesa": 1
+  },
+  {
+    "nombreInvitado": "Julio Salom",
+    "nombreMesa": "PRESIDENCIAL",
+    "numeroMesa": 1
+  },
+  {
+    "nombreInvitado": "Lope Afonso Hernández",
+    "nombreMesa": "PRESIDENCIAL",
+    "numeroMesa": 1
+  },
+  {
+    "nombreInvitado": "Antonio Alarcó",
+    "nombreMesa": "AUTORIDADES",
+    "numeroMesa": 2
+  },
+  {
+    "nombreInvitado": "Mª Consuelo López de Vergara Hetzer",
+    "nombreMesa": "AUTORIDADES",
+    "numeroMesa": 2
+  },
+  {
+    "nombreInvitado": "José Carlos Acha Domínguez",
+    "nombreMesa": "AUTORIDADES",
+    "numeroMesa": 2
+  },
+  {
+    "nombreInvitado": "Ágeda Fumero",
+    "nombreMesa": "AUTORIDADES",
+    "numeroMesa": 2
+  },
+  {
+    "nombreInvitado": "Ángel Sanz",
+    "nombreMesa": "AUTORIDADES",
+    "numeroMesa": 2
+  },
+  {
+    "nombreInvitado": "Esther Gómez Megolla",
+    "nombreMesa": "AUTORIDADES",
+    "numeroMesa": 2
+  },
+  {
+    "nombreInvitado": "Ana Prado",
+    "nombreMesa": "AUTORIDADES",
+    "numeroMesa": 2
+  },
+  {
+    "nombreInvitado": "Brian Cabrera",
+    "nombreMesa": "AUTORIDADES",
+    "numeroMesa": 2
+  },
+  {
+    "nombreInvitado": "José Arturo Navarro",
+    "nombreMesa": "AUTORIDADES",
+    "numeroMesa": 2
+  },
+  {
+    "nombreInvitado": "Javier Barcos",
+    "nombreMesa": "AUTORIDADES",
+    "numeroMesa": 2
+  },
+  {
+    "nombreInvitado": "Javier Rivero",
+    "nombreMesa": "GRUPO MUNICIPAL CC",
+    "numeroMesa": 3
+  },
+  {
+    "nombreInvitado": "Acompañante de Javier Rivero",
+    "nombreMesa": "GRUPO MUNICIPAL CC",
+    "numeroMesa": 3
+  },
+  {
+    "nombreInvitado": "Evelyn Alonso",
+    "nombreMesa": "GRUPO MUNICIPAL CC",
+    "numeroMesa": 3
+  },
+  {
+    "nombreInvitado": "Ana Belén Mesa",
+    "nombreMesa": "GRUPO MUNICIPAL CC",
+    "numeroMesa": 3
+  },
+  {
+    "nombreInvitado": "Yanira Castellano",
+    "nombreMesa": "GRUPO MUNICIPAL CC",
+    "numeroMesa": 3
+  },
+  {
+    "nombreInvitado": "Patricia Rodríguez",
+    "nombreMesa": "GRUPO MUNICIPAL CC",
+    "numeroMesa": 3
+  },
+  {
+    "nombreInvitado": "José Miguel Zamora",
+    "nombreMesa": "GRUPO MUNICIPAL CC",
+    "numeroMesa": 3
+  },
+  {
+    "nombreInvitado": "Raquel Rodríguez",
+    "nombreMesa": "GRUPO MUNICIPAL CC",
+    "numeroMesa": 3
+  },
+  {
+    "nombreInvitado": "Shirley Gómez",
+    "nombreMesa": "GRUPO MUNICIPAL CC",
+    "numeroMesa": 3
+  },
+  {
+    "nombreInvitado": "Marta Parra",
+    "nombreMesa": "GRUPO MUNICIPAL CC",
+    "numeroMesa": 3
+  },
+  {
+    "nombreInvitado": "María Candelaria Padrón González",
+    "nombreMesa": "COL. FARMA Y CABILDO",
+    "numeroMesa": 4
+  },
+  {
+    "nombreInvitado": "Serafín Mesa Expósito",
+    "nombreMesa": "COL. FARMA Y CABILDO",
+    "numeroMesa": 4
+  },
+  {
+    "nombreInvitado": "Isabel de Esteban Ramos",
+    "nombreMesa": "COL. FARMA Y CABILDO",
+    "numeroMesa": 4
+  },
+  {
+    "nombreInvitado": "Acompañante de Isabel de Estéban",
+    "nombreMesa": "COL. FARMA Y CABILDO",
+    "numeroMesa": 4
+  },
+  {
+    "nombreInvitado": "Manuel Fernández Vega",
+    "nombreMesa": "COL. FARMA Y CABILDO",
+    "numeroMesa": 4
+  },
+  {
+    "nombreInvitado": "Sonia Hernández",
+    "nombreMesa": "COL. FARMA Y CABILDO",
+    "numeroMesa": 4
+  },
+  {
+    "nombreInvitado": "Manuel Ángel Galván González",
+    "nombreMesa": "COL. FARMA Y CABILDO",
+    "numeroMesa": 4
+  },
+  {
+    "nombreInvitado": "María Soledad González Cabrera",
+    "nombreMesa": "COL. FARMA Y CABILDO",
+    "numeroMesa": 4
+  },
+  {
+    "nombreInvitado": "Carlos Díaz González",
+    "nombreMesa": "COL. FARMA Y CABILDO",
+    "numeroMesa": 4
+  },
+  {
+    "nombreInvitado": "Cristina Castosa Pérez",
+    "nombreMesa": "COL. FARMA Y CABILDO",
+    "numeroMesa": 4
+  },
+  {
+    "nombreInvitado": "Luz Marina León González",
+    "nombreMesa": "COL. FARMA Y CABILDO",
+    "numeroMesa": 4
+  },
+  {
+    "nombreInvitado": "María del Carmen Leyes Trujillo",
+    "nombreMesa": "COL. FARMA Y CABILDO",
+    "numeroMesa": 4
+  },
+  {
+    "nombreInvitado": "Antonio Martinón",
+    "nombreMesa": "ANGEL LUIS",
+    "numeroMesa": 5
+  },
+  {
+    "nombreInvitado": "Soledad",
+    "nombreMesa": "ANGEL LUIS",
+    "numeroMesa": 5
+  },
+  {
+    "nombreInvitado": "Blas Dávila",
+    "nombreMesa": "ANGEL LUIS",
+    "numeroMesa": 5
+  },
+  {
+    "nombreInvitado": "Enriqueta Guanche",
+    "nombreMesa": "ANGEL LUIS",
+    "numeroMesa": 5
+  },
+  {
+    "nombreInvitado": "María Henar Heredero Abon",
+    "nombreMesa": "ANGEL LUIS",
+    "numeroMesa": 5
+  },
+  {
+    "nombreInvitado": "Jaime de Ascanio",
+    "nombreMesa": "ANGEL LUIS",
+    "numeroMesa": 5
+  },
+  {
+    "nombreInvitado": "Ángel Dávila",
+    "nombreMesa": "ANGEL LUIS",
+    "numeroMesa": 5
+  },
+  {
+    "nombreInvitado": "Clara Febles",
+    "nombreMesa": "ANGEL LUIS",
+    "numeroMesa": 5
+  },
+  {
+    "nombreInvitado": "Carlos Tesorero LPA",
+    "nombreMesa": "ANGEL LUIS",
+    "numeroMesa": 5
+  },
+  {
+    "nombreInvitado": "José Fernando Cabrera",
+    "nombreMesa": "FAST",
+    "numeroMesa": 6
+  },
+  {
+    "nombreInvitado": "Mª Angeles Losada",
+    "nombreMesa": "FAST",
+    "numeroMesa": 6
+  },
+  {
+    "nombreInvitado": "Inés Grillo",
+    "nombreMesa": "FAST",
+    "numeroMesa": 6
+  },
+  {
+    "nombreInvitado": "Sita Sánchez",
+    "nombreMesa": "FAST",
+    "numeroMesa": 6
+  },
+  {
+    "nombreInvitado": "Ana Concepción",
+    "nombreMesa": "FAST",
+    "numeroMesa": 6
+  },
+  {
+    "nombreInvitado": "Nora Hermann",
+    "nombreMesa": "FAST",
+    "numeroMesa": 6
+  },
+  {
+    "nombreInvitado": "Inma Merino",
+    "nombreMesa": "FAST",
+    "numeroMesa": 6
+  },
+  {
+    "nombreInvitado": "Rafael Estartús",
+    "nombreMesa": "FAST",
+    "numeroMesa": 6
+  },
+  {
+    "nombreInvitado": "Randy Mendiguchía",
+    "nombreMesa": "FAST",
+    "numeroMesa": 6
+  },
+  {
+    "nombreInvitado": "Adriana Breban",
+    "nombreMesa": "FAST",
+    "numeroMesa": 6
+  },
+  {
+    "nombreInvitado": "Silvio Pelizzolo",
+    "nombreMesa": "FAST",
+    "numeroMesa": 6
+  },
+  {
+    "nombreInvitado": "CAIXA 1",
+    "nombreMesa": "CAIXA",
+    "numeroMesa": 7
+  },
+  {
+    "nombreInvitado": "CAIXA 2",
+    "nombreMesa": "CAIXA",
+    "numeroMesa": 7
+  },
+  {
+    "nombreInvitado": "CAIXA 3",
+    "nombreMesa": "CAIXA",
+    "numeroMesa": 7
+  },
+  {
+    "nombreInvitado": "CAIXA 4",
+    "nombreMesa": "CAIXA",
+    "numeroMesa": 7
+  },
+  {
+    "nombreInvitado": "CAIXA 5",
+    "nombreMesa": "CAIXA",
+    "numeroMesa": 7
+  },
+  {
+    "nombreInvitado": "CAIXA 6",
+    "nombreMesa": "CAIXA",
+    "numeroMesa": 7
+  },
+  {
+    "nombreInvitado": "CAIXA 7",
+    "nombreMesa": "CAIXA",
+    "numeroMesa": 7
+  },
+  {
+    "nombreInvitado": "CAIXA 8",
+    "nombreMesa": "CAIXA",
+    "numeroMesa": 7
+  },
+  {
+    "nombreInvitado": "CAIXA 9",
+    "nombreMesa": "CAIXA",
+    "numeroMesa": 7
+  },
+  {
+    "nombreInvitado": "CAIXA 10",
+    "nombreMesa": "CAIXA",
+    "numeroMesa": 7
+  },
+  {
+    "nombreInvitado": "ALBERTO TALAVERA DENIZ",
+    "nombreMesa": "NELI",
+    "numeroMesa": 8
+  },
+  {
+    "nombreInvitado": "ISABEL RODRÍGUEZ HAGE",
+    "nombreMesa": "NELI",
+    "numeroMesa": 8
+  },
+  {
+    "nombreInvitado": "JOSÉ GÓMEZ SOLIÑO",
+    "nombreMesa": "NELI",
+    "numeroMesa": 8
+  },
+  {
+    "nombreInvitado": "DAVID COVA ALONSO",
+    "nombreMesa": "NELI",
+    "numeroMesa": 8
+  },
+  {
+    "nombreInvitado": "ELENA MARTÍN",
+    "nombreMesa": "NELI",
+    "numeroMesa": 8
+  },
+  {
+    "nombreInvitado": "RAFAEL DÍAZ MARTINEZ",
+    "nombreMesa": "NELI",
+    "numeroMesa": 8
+  },
+  {
+    "nombreInvitado": "CRISTINA ORIO",
+    "nombreMesa": "NELI",
+    "numeroMesa": 8
+  },
+  {
+    "nombreInvitado": "BARONCIO CORREA CEBALLOS",
+    "nombreMesa": "NELI",
+    "numeroMesa": 8
+  },
+  {
+    "nombreInvitado": "NELY RANCEL TORRES",
+    "nombreMesa": "NELI",
+    "numeroMesa": 8
+  },
+  {
+    "nombreInvitado": "Juan Antonio López de Vergara",
+    "nombreMesa": "JUAN ANTONIO Y LORETO",
+    "numeroMesa": 9
+  },
+  {
+    "nombreInvitado": "Loreto",
+    "nombreMesa": "JUAN ANTONIO Y LORETO",
+    "numeroMesa": 9
+  },
+  {
+    "nombreInvitado": "Amiga Loreto",
+    "nombreMesa": "JUAN ANTONIO Y LORETO",
+    "numeroMesa": 9
+  },
+  {
+    "nombreInvitado": "Amiga Loreto",
+    "nombreMesa": "JUAN ANTONIO Y LORETO",
+    "numeroMesa": 9
+  },
+  {
+    "nombreInvitado": "Amiga Loreto",
+    "nombreMesa": "JUAN ANTONIO Y LORETO",
+    "numeroMesa": 9
+  },
+  {
+    "nombreInvitado": "José María Pérez Carmona",
+    "nombreMesa": "JUAN ANTONIO Y LORETO",
+    "numeroMesa": 9
+  },
+  {
+    "nombreInvitado": "Nuria Iglesias Jiménez",
+    "nombreMesa": "JUAN ANTONIO Y LORETO",
+    "numeroMesa": 9
+  },
+  {
+    "nombreInvitado": "José Jorge Rodríguez Galván",
+    "nombreMesa": "JUAN ANTONIO Y LORETO",
+    "numeroMesa": 9
+  },
+  {
+    "nombreInvitado": "Pilar Simó",
+    "nombreMesa": "JUAN ANTONIO Y LORETO",
+    "numeroMesa": 9
+  },
+  {
+    "nombreInvitado": "Amigos de Juan Antonio y Loreto",
+    "nombreMesa": "JUAN ANTONIO Y LORETO",
+    "numeroMesa": 9
+  },
+  {
+    "nombreInvitado": "Amigos de Juan Antonio y Loreto",
+    "nombreMesa": "JUAN ANTONIO Y LORETO",
+    "numeroMesa": 9
+  },
+  {
+    "nombreInvitado": "Elsa Acosta",
+    "nombreMesa": "COFARTE",
+    "numeroMesa": 10
+  },
+  {
+    "nombreInvitado": "Inma R Baeza",
+    "nombreMesa": "COFARTE",
+    "numeroMesa": 10
+  },
+  {
+    "nombreInvitado": "Williams Machín",
+    "nombreMesa": "COFARTE",
+    "numeroMesa": 10
+  },
+  {
+    "nombreInvitado": "Carmen Estrella",
+    "nombreMesa": "COFARTE",
+    "numeroMesa": 10
+  },
+  {
+    "nombreInvitado": "José Antonio del Castillo",
+    "nombreMesa": "COFARTE",
+    "numeroMesa": 10
+  },
+  {
+    "nombreInvitado": "Rafael Rodriguez",
+    "nombreMesa": "COFARTE",
+    "numeroMesa": 10
+  },
+  {
+    "nombreInvitado": "Raúl García",
+    "nombreMesa": "COFARTE",
+    "numeroMesa": 10
+  },
+  {
+    "nombreInvitado": "Mª Carmen Gallardo",
+    "nombreMesa": "COFARTE",
+    "numeroMesa": 10
+  },
+  {
+    "nombreInvitado": "Diego Cova",
+    "nombreMesa": "COFARTE",
+    "numeroMesa": 10
+  },
+  {
+    "nombreInvitado": "Eduardo Padilla",
+    "nombreMesa": "COFARTE",
+    "numeroMesa": 10
+  },
+  {
+    "nombreInvitado": "Ana Bautista",
+    "nombreMesa": "COFARTE",
+    "numeroMesa": 10
+  },
+  {
+    "nombreInvitado": "María Jesús Vinuesa",
+    "nombreMesa": "COFARTE",
+    "numeroMesa": 10
+  },
+  {
+    "nombreInvitado": "Carlos Garnica",
+    "nombreMesa": "CANAAUTO",
+    "numeroMesa": 11
+  },
+  {
+    "nombreInvitado": "Noemi González",
+    "nombreMesa": "CANAAUTO",
+    "numeroMesa": 11
+  },
+  {
+    "nombreInvitado": "Mario Boro",
+    "nombreMesa": "CANAAUTO",
+    "numeroMesa": 11
+  },
+  {
+    "nombreInvitado": "Agoney Pérez",
+    "nombreMesa": "CANAAUTO",
+    "numeroMesa": 11
+  },
+  {
+    "nombreInvitado": "Denise Gómez",
+    "nombreMesa": "CANAAUTO",
+    "numeroMesa": 11
+  },
+  {
+    "nombreInvitado": "Almudena Arteaga",
+    "nombreMesa": "CANAAUTO",
+    "numeroMesa": 11
+  },
+  {
+    "nombreInvitado": "Luis Raez",
+    "nombreMesa": "CANAAUTO",
+    "numeroMesa": 11
+  },
+  {
+    "nombreInvitado": "Aníbal Marrero",
+    "nombreMesa": "CANAAUTO",
+    "numeroMesa": 11
+  },
+  {
+    "nombreInvitado": "Alexis Tonnies",
+    "nombreMesa": "CANAAUTO",
+    "numeroMesa": 11
+  },
+  {
+    "nombreInvitado": "Rosa Inés Castillo",
+    "nombreMesa": "CANAAUTO",
+    "numeroMesa": 11
+  },
+  {
+    "nombreInvitado": "Carlos Concepción",
+    "nombreMesa": "Autoridad Portuaria",
+    "numeroMesa": 12
+  },
+  {
+    "nombreInvitado": "Acompañante Carlos Concepción",
+    "nombreMesa": "Autoridad Portuaria",
+    "numeroMesa": 12
+  },
+  {
+    "nombreInvitado": "Maydole Rodíguez Lorenzo",
+    "nombreMesa": "Autoridad Portuaria",
+    "numeroMesa": 12
+  },
+  {
+    "nombreInvitado": "Acompañante Maydole Rodríguez",
+    "nombreMesa": "Autoridad Portuaria",
+    "numeroMesa": 12
+  },
+  {
+    "nombreInvitado": "Silvia María Rodríguez González",
+    "nombreMesa": "Autoridad Portuaria",
+    "numeroMesa": 12
+  },
+  {
+    "nombreInvitado": "Acompañante Silvia María Rodríguez",
+    "nombreMesa": "Autoridad Portuaria",
+    "numeroMesa": 12
+  },
+  {
+    "nombreInvitado": "José Carlos Lorenzo Segura",
+    "nombreMesa": "Autoridad Portuaria",
+    "numeroMesa": 12
+  },
+  {
+    "nombreInvitado": "Raquel Vera González",
+    "nombreMesa": "Autoridad Portuaria",
+    "numeroMesa": 12
+  },
+  {
+    "nombreInvitado": "María Concepción Ramos Rodríguez",
+    "nombreMesa": "Autoridad Portuaria",
+    "numeroMesa": 12
+  },
+  {
+    "nombreInvitado": "Meerah",
+    "nombreMesa": "MEERAH",
+    "numeroMesa": 13
+  },
+  {
+    "nombreInvitado": "Ram Bhavnani",
+    "nombreMesa": "MEERAH",
+    "numeroMesa": 13
+  },
+  {
+    "nombreInvitado": "MEERAH 3",
+    "nombreMesa": "MEERAH",
+    "numeroMesa": 13
+  },
+  {
+    "nombreInvitado": "MEERAH 4",
+    "nombreMesa": "MEERAH",
+    "numeroMesa": 13
+  },
+  {
+    "nombreInvitado": "MEERAH 5",
+    "nombreMesa": "MEERAH",
+    "numeroMesa": 13
+  },
+  {
+    "nombreInvitado": "Carlos Arteaga",
+    "nombreMesa": "MEERAH",
+    "numeroMesa": 13
+  },
+  {
+    "nombreInvitado": "Remedios Hernández",
+    "nombreMesa": "MEERAH",
+    "numeroMesa": 13
+  },
+  {
+    "nombreInvitado": "MEERAH 6",
+    "nombreMesa": "MEERAH",
+    "numeroMesa": 13
+  },
+  {
+    "nombreInvitado": "ISABEL LORENZO",
+    "nombreMesa": "MEERAH",
+    "numeroMesa": 13
+  },
+  {
+    "nombreInvitado": "LUIS HERNANDEZ",
+    "nombreMesa": "MEERAH",
+    "numeroMesa": 13
+  },
+  {
+    "nombreInvitado": "Germana Torres",
+    "nombreMesa": "DIGNA",
+    "numeroMesa": 14
+  },
+  {
+    "nombreInvitado": "Candy Cabrera",
+    "nombreMesa": "DIGNA",
+    "numeroMesa": 14
+  },
+  {
+    "nombreInvitado": "Elena Pérez",
+    "nombreMesa": "DIGNA",
+    "numeroMesa": 14
+  },
+  {
+    "nombreInvitado": "Edmundo Rodríguez",
+    "nombreMesa": "DIGNA",
+    "numeroMesa": 14
+  },
+  {
+    "nombreInvitado": "Amparo Núñez",
+    "nombreMesa": "DIGNA",
+    "numeroMesa": 14
+  },
+  {
+    "nombreInvitado": "Elvira Rueda",
+    "nombreMesa": "DIGNA",
+    "numeroMesa": 14
+  },
+  {
+    "nombreInvitado": "Digna de La Cruz",
+    "nombreMesa": "DIGNA",
+    "numeroMesa": 14
+  },
+  {
+    "nombreInvitado": "Ana de Miguel",
+    "nombreMesa": "DIGNA",
+    "numeroMesa": 14
+  },
+  {
+    "nombreInvitado": "Mª Dolores Ferrer",
+    "nombreMesa": "FERRER",
+    "numeroMesa": 15
+  },
+  {
+    "nombreInvitado": "Juan Jesús Bermúdez",
+    "nombreMesa": "FERRER",
+    "numeroMesa": 15
+  },
+  {
+    "nombreInvitado": "Nerea Santo",
+    "nombreMesa": "FERRER",
+    "numeroMesa": 15
+  },
+  {
+    "nombreInvitado": "Alfredo Bermúdez",
+    "nombreMesa": "FERRER",
+    "numeroMesa": 15
+  },
+  {
+    "nombreInvitado": "Violeta Alonso",
+    "nombreMesa": "FERRER",
+    "numeroMesa": 15
+  },
+  {
+    "nombreInvitado": "Adán Bermúdez",
+    "nombreMesa": "FERRER",
+    "numeroMesa": 15
+  },
+  {
+    "nombreInvitado": "Mercedes Bermúdez",
+    "nombreMesa": "FERRER",
+    "numeroMesa": 15
+  },
+  {
+    "nombreInvitado": "Daniela Martín",
+    "nombreMesa": "FERRER",
+    "numeroMesa": 15
+  },
+  {
+    "nombreInvitado": "Luz María López",
+    "nombreMesa": "MARIA JESUS",
+    "numeroMesa": 16
+  },
+  {
+    "nombreInvitado": "Mary Carmen Pérez",
+    "nombreMesa": "MARIA JESUS",
+    "numeroMesa": 16
+  },
+  {
+    "nombreInvitado": "Maite Sanz",
+    "nombreMesa": "MARIA JESUS",
+    "numeroMesa": 16
+  },
+  {
+    "nombreInvitado": "María Jesús Afonso Lopez",
+    "nombreMesa": "MARIA JESUS",
+    "numeroMesa": 16
+  },
+  {
+    "nombreInvitado": "Atilio Duque",
+    "nombreMesa": "MARIA JESUS",
+    "numeroMesa": 16
+  },
+  {
+    "nombreInvitado": "Rosaura Afonso",
+    "nombreMesa": "MARIA JESUS",
+    "numeroMesa": 16
+  },
+  {
+    "nombreInvitado": "Rosa Maria Montenegro Ruiz",
+    "nombreMesa": "MARIA JESUS",
+    "numeroMesa": 16
+  },
+  {
+    "nombreInvitado": "Dolores Salinas",
+    "nombreMesa": "MARIA JESUS",
+    "numeroMesa": 16
+  },
+  {
+    "nombreInvitado": "Luis Lorenzo Dorta León",
+    "nombreMesa": "MUTUA",
+    "numeroMesa": 17
+  },
+  {
+    "nombreInvitado": "Salvador Rojas Castro",
+    "nombreMesa": "MUTUA",
+    "numeroMesa": 17
+  },
+  {
+    "nombreInvitado": "Joaquín Ramírez Córdoba",
+    "nombreMesa": "MUTUA",
+    "numeroMesa": 17
+  },
+  {
+    "nombreInvitado": "Beatriz Rodríguez Fariña",
+    "nombreMesa": "MUTUA",
+    "numeroMesa": 17
+  },
+  {
+    "nombreInvitado": "Javier Rodríguez Lorenzo",
+    "nombreMesa": "MUTUA",
+    "numeroMesa": 17
+  },
+  {
+    "nombreInvitado": "Manuel Díaz Martín",
+    "nombreMesa": "MUTUA",
+    "numeroMesa": 17
+  },
+  {
+    "nombreInvitado": "Sara Vargas Santos",
+    "nombreMesa": "MUTUA",
+    "numeroMesa": 17
+  },
+  {
+    "nombreInvitado": "Yaiza Márquez Delgado",
+    "nombreMesa": "MUTUA",
+    "numeroMesa": 17
+  },
+  {
+    "nombreInvitado": "Leonor Lima Brito",
+    "nombreMesa": "MUTUA",
+    "numeroMesa": 17
+  },
+  {
+    "nombreInvitado": "MESA PROV. JUNTA HER-ATLAN",
+    "nombreMesa": "JUNTA HER-ATLAN",
+    "numeroMesa": 18
+  },
+  {
+    "nombreInvitado": "MESA PROV. JUNTA HER-ATLAN",
+    "nombreMesa": "JUNTA HER-ATLAN",
+    "numeroMesa": 18
+  },
+  {
+    "nombreInvitado": "MESA PROV. JUNTA HER-ATLAN",
+    "nombreMesa": "JUNTA HER-ATLAN",
+    "numeroMesa": 18
+  },
+  {
+    "nombreInvitado": "MESA PROV. JUNTA HER-ATLAN",
+    "nombreMesa": "JUNTA HER-ATLAN",
+    "numeroMesa": 18
+  },
+  {
+    "nombreInvitado": "MESA PROV. JUNTA HER-ATLAN",
+    "nombreMesa": "JUNTA HER-ATLAN",
+    "numeroMesa": 18
+  },
+  {
+    "nombreInvitado": "MESA PROV. JUNTA HER-ATLAN",
+    "nombreMesa": "JUNTA HER-ATLAN",
+    "numeroMesa": 18
+  },
+  {
+    "nombreInvitado": "Pedro",
+    "nombreMesa": "JUNTA HER-ATLAN",
+    "numeroMesa": 18
+  },
+  {
+    "nombreInvitado": "Dulce",
+    "nombreMesa": "JUNTA HER-ATLAN",
+    "numeroMesa": 18
+  },
+  {
+    "nombreInvitado": "Antonio J. Poleo Mora 1",
+    "nombreMesa": "VARIOS",
+    "numeroMesa": 18
+  },
+  {
+    "nombreInvitado": "Antonio J. Poleo Mora 2",
+    "nombreMesa": "VARIOS",
+    "numeroMesa": 18
+  },
+  {
+    "nombreInvitado": "Susana del Carpio Ortmann",
+    "nombreMesa": "ROCKTHESPORT",
+    "numeroMesa": 19
+  },
+  {
+    "nombreInvitado": "Ana Luisa Barlet",
+    "nombreMesa": "ROCKTHESPORT",
+    "numeroMesa": 19
+  },
+  {
+    "nombreInvitado": "Thomas Umbhau",
+    "nombreMesa": "ROCKTHESPORT",
+    "numeroMesa": 19
+  },
+  {
+    "nombreInvitado": "Miguel Ángel del Pino Acosta",
+    "nombreMesa": "LIBRE",
+    "numeroMesa": 19
+  },
+  {
+    "nombreInvitado": "Yolanda Pérez Padilla",
+    "nombreMesa": "LIBRE",
+    "numeroMesa": 19
+  },
+  {
+    "nombreInvitado": "Loli González",
+    "nombreMesa": "LOLI",
+    "numeroMesa": 19
+  },
+  {
+    "nombreInvitado": "Fisa González",
+    "nombreMesa": "LOLI",
+    "numeroMesa": 19
+  },
+  {
+    "nombreInvitado": "María Elsa",
+    "nombreMesa": "LOLI",
+    "numeroMesa": 19
+  },
+  {
+    "nombreInvitado": "María Victoria García",
+    "nombreMesa": "LOLI",
+    "numeroMesa": 19
+  },
+  {
+    "nombreInvitado": "Ponciano de León",
+    "nombreMesa": "LOLI",
+    "numeroMesa": 19
+  },
+  {
+    "nombreInvitado": "Julita Campoamor",
+    "nombreMesa": "LIBRE",
+    "numeroMesa": 19
+  },
+  {
+    "nombreInvitado": "Loli Cervera",
+    "nombreMesa": "LIBRE",
+    "numeroMesa": 19
+  },
+  {
+    "nombreInvitado": "Eva Texenery De la Nuez Fuentes",
+    "nombreMesa": "PIDA",
+    "numeroMesa": 20
+  },
+  {
+    "nombreInvitado": "Juan David Echeverri Lopera",
+    "nombreMesa": "PIDA",
+    "numeroMesa": 20
+  },
+  {
+    "nombreInvitado": "José Javier Cabello Barreto",
+    "nombreMesa": "PIDA",
+    "numeroMesa": 20
+  },
+  {
+    "nombreInvitado": "María Elisa Rodrígurz García",
+    "nombreMesa": "PIDA",
+    "numeroMesa": 20
+  },
+  {
+    "nombreInvitado": "CANTANTE Candelaria González",
+    "nombreMesa": "VARIOS",
+    "numeroMesa": 20
+  },
+  {
+    "nombreInvitado": "Sergio Canino",
+    "nombreMesa": "VARIOS",
+    "numeroMesa": 20
+  },
+  {
+    "nombreInvitado": "Sergio Canino 2",
+    "nombreMesa": "VARIOS",
+    "numeroMesa": 20
+  },
+  {
+    "nombreInvitado": "Pianista",
+    "nombreMesa": "VARIOS",
+    "numeroMesa": 20
+  },
+  {
+    "nombreInvitado": "Amigo Juan Carlos Párroco",
+    "nombreMesa": "VARIOS",
+    "numeroMesa": 20
+  },
+  {
+    "nombreInvitado": "Juan Carlos",
+    "nombreMesa": "VARIOS",
+    "numeroMesa": 20
+  },
+  {
+    "nombreInvitado": "Lismar Peña",
+    "nombreMesa": "AECC",
+    "numeroMesa": 20
+  },
+  {
+    "nombreInvitado": "FOTOGRAFO",
+    "nombreMesa": "AECC",
+    "numeroMesa": 21
+  },
+  {
+    "nombreInvitado": "Presentadora",
+    "nombreMesa": "AECC",
+    "numeroMesa": 21
+  },
+  {
+    "nombreInvitado": "Acompañante Presentadora",
+    "nombreMesa": "AECC",
+    "numeroMesa": 21
+  },
+  {
+    "nombreInvitado": "Luis Herrera",
+    "nombreMesa": "AECC",
+    "numeroMesa": 21
+  },
+  {
+    "nombreInvitado": "Elena Calero",
+    "nombreMesa": "AECC",
+    "numeroMesa": 21
+  },
+  {
+    "nombreInvitado": "Guadalupe Medina",
+    "nombreMesa": "AECC",
+    "numeroMesa": 21
+  },
+  {
+    "nombreInvitado": "Cristina Concepción",
+    "nombreMesa": "AECC",
+    "numeroMesa": 21
+  },
+  {
+    "nombreInvitado": "Khumar Bharwani",
+    "nombreMesa": "AUTORIDADES",
+    "numeroMesa": 2
+  },
+  {
+    "nombreInvitado": "Fabiola",
+    "nombreMesa": "NUMERO 1",
+    "numeroMesa": 22
+  },
+  {
+    "nombreInvitado": "Acompañante de Fabiola",
+    "nombreMesa": "NUMERO 1",
+    "numeroMesa": 22
+  },
+  {
+    "nombreInvitado": "Elsa",
+    "nombreMesa": "NUMERO 1",
+    "numeroMesa": 22
+  },
+  {
+    "nombreInvitado": "Acompañante de Elsa",
+    "nombreMesa": "NUMERO 1",
+    "numeroMesa": 22
+  },
+  {
+    "nombreInvitado": "Jesús",
+    "nombreMesa": "NUMERO 1",
+    "numeroMesa": 22
+  },
+  {
+    "nombreInvitado": "Acompañante de Jesús",
+    "nombreMesa": "NUMERO 1",
+    "numeroMesa": 22
+  },
+  {
+    "nombreInvitado": "Susana",
+    "nombreMesa": "NUMERO 1",
+    "numeroMesa": 22
+  },
+  {
+    "nombreInvitado": "Arantxa",
+    "nombreMesa": "NUMERO 1",
+    "numeroMesa": 22
+  },
+  {
+    "nombreInvitado": "Yayi",
+    "nombreMesa": "NUMERO 1",
+    "numeroMesa": 22
+  },
+  {
+    "nombreInvitado": "Mari Carmen",
+    "nombreMesa": "NUMERO 1",
+    "numeroMesa": 22
+  }
+];
+        
+        // ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
+        // FIN DE LA ZONA DE DATOS.
+        // ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
+
+        const removeAccents = (str) => {
+            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        const searchInput = document.getElementById('searchInput');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        searchInput.addEventListener('keyup', () => {
+            const searchTerm = removeAccents(searchInput.value.toLowerCase().trim());
+            
+            resultsContainer.innerHTML = '';
+
+            if (searchTerm.length < 2) {
+                return;
+            }
+
+            const resultados = invitados.filter(invitado => {
+                // Normalizamos el nombre del invitado y el nombre de la mesa
+                const normalizedGuestName = removeAccents(invitado.nombreInvitado.toLowerCase());
+                const normalizedTableName = removeAccents(invitado.nombreMesa.toLowerCase());
+                
+                // --- CAMBIO PRINCIPAL AQUÍ ---
+                // Devuelve true si el término de búsqueda está en el nombre O en la mesa
+                return normalizedGuestName.includes(searchTerm) || normalizedTableName.includes(searchTerm);
+            });
+
+            if (resultados.length > 0) {
+                resultados.forEach(invitado => {
+                    const resultElement = document.createElement('div');
+                    resultElement.className = 'result-item';
+                    resultElement.innerHTML = `
+                        <strong>${invitado.nombreInvitado}</strong><br>
+                        Mesa: ${invitado.nombreMesa} (Nº ${invitado.numeroMesa})
+                    `;
+                    resultsContainer.appendChild(resultElement);
+                });
+            } else {
+                resultsContainer.innerHTML = '<div class="not-found">No se han encontrado resultados.</div>';
+            }
+        });
+    </script>
+
+</body>
+</html>
